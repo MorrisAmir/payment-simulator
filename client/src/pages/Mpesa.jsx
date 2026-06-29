@@ -27,9 +27,9 @@ export default function Mpesa() {
     try {
       const res = await axios.post(`${import.meta.env.VITE_API_URL}/mpesa/stkpush`, { phone, amount })
       
-      // Safaricom sandbox or backend returns ResponseCode '0' and a CheckoutRequestID
-      if (res.data.ResponseCode === '0' || res.data.CheckoutRequestID) {
-        const reqId = res.data.CheckoutRequestID
+      // Backend returns { success: true, checkoutRequestId } on a successful STK push
+      if (res.data.success && res.data.checkoutRequestId) {
+        const reqId = res.data.checkoutRequestId
         setCheckoutRequestID(reqId)
         setStatus('stk_sent')
         setMessage('STK Push sent! Please enter your M-Pesa PIN on your phone to complete the payment.')
@@ -66,7 +66,7 @@ export default function Mpesa() {
         if (checkRes.data.status === 'COMPLETED' || checkRes.data.ResultCode === 0) {
           clearInterval(pollingIntervalRef.current)
           setStatus('success')
-          setMessage(`Payment verified successfully! Receipt: ${checkRes.data.MpesaReceiptNumber || 'N/A'}`)
+          setMessage(`Payment verified successfully! Receipt: ${checkRes.data.mpesaReceiptNumber || 'N/A'}`)
         } else if (checkRes.data.status === 'FAILED' || checkRes.data.ResultCode > 0) {
           clearInterval(pollingIntervalRef.current)
           setStatus('error')

@@ -12,9 +12,9 @@ export default function PaypalSuccess() {
     if (!orderId) { setStatus('error'); return }
 
     axios.post(`${import.meta.env.VITE_API_URL}/paypal/capture-order`, { orderId })
-      .then(res => { 
+      .then(res => {
         setData(res.data)
-        setStatus('success') 
+        setStatus(res.data.status === 'COMPLETED' ? 'success' : 'error')
       })
       .catch((err) => {
         console.error("Capture call error:", err)
